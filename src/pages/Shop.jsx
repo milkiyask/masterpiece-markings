@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { products, categories } from "../data/products";
+import { useProducts } from "../context/ProductsContext";
+import LoadingState from "../components/LoadingState";
 import ProductCard from "../components/ProductCard";
 
 function Shop() {
+  const { products, categories, status } = useProducts();
   // The category lives in the URL (/shop?category=Clothing) so links can open a category directly
   const [searchParams, setSearchParams] = useSearchParams();
   const category = searchParams.get("category") || "All";
@@ -22,12 +24,9 @@ function Shop() {
 
   return (
     <section className="mx-auto max-w-6xl px-6 py-16">
-      <p className="text-sm font-semibold uppercase tracking-[0.2em] text-ember">
-        The Collection
-      </p>
+      <p className="text-sm font-semibold uppercase tracking-[0.2em] text-ember">The Collection</p>
       <h1 className="mt-2 font-display text-5xl font-bold text-forest">Shop</h1>
 
-      {/* Filters */}
       <div className="mt-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-wrap gap-2">
           {categories.map((c) => (
@@ -53,16 +52,16 @@ function Shop() {
       </div>
 
       {/* Grid */}
-      {shown.length > 0 ? (
+      {status !== "ready" ? (
+        <LoadingState status={status} />
+      ) : shown.length > 0 ? (
         <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
       ) : (
-        <p className="mt-16 text-center text-ink/60">
-          No products match your search.
-        </p>
+        <p className="mt-16 text-center text-ink/60">No products match your search.</p>
       )}
     </section>
   );

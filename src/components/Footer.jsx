@@ -1,24 +1,23 @@
 import { Link } from "react-router-dom";
-import { categories } from "../data/products";
+import { useProducts } from "../context/ProductsContext";
 
 // ---- Edit your business info here ----
 const CONTACT = {
-  email: "masterpiecemarkings@gmail.com",
-  phone: "952-223-8499",
-  location: "Burnsville, Minnesota",
-  hours: "Monday – Saturday, 9 AM – 6 PM",
+  email: "masterpiece.markings@gmail.com",
+  phone: "952-923-8499", 
+  location: "Burnsville, MN",
+  hours: "Mon–Sat, 9am–6pm", 
 };
 
 const SOCIALS = [
   { label: "Etsy", url: "https://www.etsy.com/shop/MasterpieceMarkings" },
-  { label: "Instagram", url: "https://www.instagram.com/masterpiecemarkings" },
-  { label: "TikTok", url: "https://www.tiktok.com/@masterpiecemarkings" },
+  { label: "Instagram", url: "https://www.instagram.com/masterpiecemarkings/" }, // replace # with the profile link
+  { label: "TikTok", url: "https://www.tiktok.com/@masterpiecemarkings"}
 ];
-// --------------------------------------
 
 function Footer() {
-  const headingClass =
-    "text-sm font-semibold uppercase tracking-wider text-gold";
+  const { categories } = useProducts();
+  const headingClass = "text-sm font-semibold uppercase tracking-wider text-gold";
   const linkClass = "text-cream/75 transition hover:text-gold";
 
   return (
@@ -26,17 +25,10 @@ function Footer() {
       <div className="tibeb" />
 
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4">
-        {/* Brand */}
         <div>
           <Link to="/" className="flex items-center gap-3">
-            <img
-              src="/logo.png"
-              alt=""
-              className="h-11 w-11 rounded-full bg-white"
-            />
-            <span className="font-display text-lg font-bold">
-              Masterpiece Markings
-            </span>
+            <img src="/logo.png" alt="" className="h-11 w-11 rounded-full bg-white" />
+            <span className="font-display text-lg font-bold">Masterpiece Markings</span>
           </Link>
           <p className="mt-4 text-sm leading-relaxed text-cream/70">
             Ethiopian clothing, coffee ceremony pieces and cultural gifts.
@@ -56,18 +48,13 @@ function Footer() {
           </div>
         </div>
 
-        {/* Shop links, built from your categories */}
         <div>
           <h4 className={headingClass}>Shop</h4>
           <ul className="mt-4 space-y-2 text-sm">
             {categories.map((c) => (
               <li key={c}>
                 <Link
-                  to={
-                    c === "All"
-                      ? "/shop"
-                      : `/shop?category=${encodeURIComponent(c)}`
-                  }
+                  to={c === "All" ? "/shop" : `/shop?category=${encodeURIComponent(c)}`}
                   className={linkClass}
                 >
                   {c === "All" ? "All Products" : c}
@@ -82,22 +69,12 @@ function Footer() {
           <h4 className={headingClass}>Help</h4>
           <ul className="mt-4 space-y-2 text-sm">
             <li>
-              <a
-                href={SOCIALS[0].url}
-                target="_blank"
-                rel="noreferrer"
-                className={linkClass}
-              >
+              <a href={SOCIALS[0].url} target="_blank" rel="noreferrer" className={linkClass}>
                 Orders & Checkout (Etsy)
               </a>
             </li>
             <li>
-              <a
-                href={SOCIALS[0].url}
-                target="_blank"
-                rel="noreferrer"
-                className={linkClass}
-              >
+              <a href={SOCIALS[0].url} target="_blank" rel="noreferrer" className={linkClass}>
                 Shipping & Returns
               </a>
             </li>
@@ -109,7 +86,6 @@ function Footer() {
           </ul>
         </div>
 
-        {/* Contact */}
         <div>
           <h4 className={headingClass}>Contact</h4>
           <ul className="mt-4 space-y-3 text-sm text-cream/75">
@@ -120,10 +96,7 @@ function Footer() {
             </li>
             {CONTACT.phone && (
               <li>
-                <a
-                  href={`tel:${CONTACT.phone.replace(/[^\d+]/g, "")}`}
-                  className="hover:text-gold"
-                >
+                <a href={`tel:${CONTACT.phone.replace(/[^\d+]/g, "")}`} className="hover:text-gold">
                   {CONTACT.phone}
                 </a>
               </li>
@@ -136,10 +109,7 @@ function Footer() {
 
       <div className="border-t border-cream/10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-6 py-6 text-xs text-cream/50 sm:flex-row">
-          <p>
-            © {new Date().getFullYear()} Masterpiece Markings. All rights
-            reserved.
-          </p>
+          <p>© {new Date().getFullYear()} Masterpiece Markings. All rights reserved.</p>
           <p>Secure checkout through Etsy.</p>
         </div>
       </div>

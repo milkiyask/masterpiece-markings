@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { products } from "../data/products";
+import { useProducts } from "../context/ProductsContext";
+import LoadingState from "../components/LoadingState";
 import { useCart } from "../context/CartContext";
 
 function ProductPage() {
-  const { id } = useParams(); // the number from the URL, e.g. /product/2 -> "2"
+  const { id } = useParams(); 
+  const { products, status } = useProducts();
   const product = products.find((p) => p.id === Number(id));
 
-  // Use the list of photos if there is one, otherwise just the main photo
   const images = product?.images?.length ? product.images : [product?.image];
   const [selected, setSelected] = useState(0);
   const [choices, setChoices] = useState({}); // e.g. { Color: "Black", Size: "L" }
@@ -16,13 +17,12 @@ function ProductPage() {
   const [added, setAdded] = useState(false);
   const { addItem } = useCart();
 
-  // Start at the top of the page when it opens
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [id]);
 
   function handleAddToCart() {
-    // Every option (Color, Size...) must be chosen before adding
+    
     const missing = (product.options || []).filter((o) => !choices[o.name]);
     if (missing.length > 0) {
       setError(`Please select: ${missing.map((o) => o.name).join(", ")}`);
@@ -31,11 +31,19 @@ function ProductPage() {
     addItem(product, choices, quantity);
     setError("");
     setAdded(true);
-    setTimeout(() => setAdded(false), 2500); // hide the "Added" message after 2.5 seconds
+    setTimeout(() => setAdded(false), 2500); 
   }
 
   const selectClass =
     "mt-2 w-full cursor-pointer rounded-xl border border-ink/20 bg-white px-4 py-3 text-ink outline-none focus:border-forest focus:ring-2 focus:ring-forest/20";
+
+  if (status !== "ready") {
+    return (
+      <section className="mx-auto max-w-6xl px-6">
+        <LoadingState status={status} />
+      </section>
+    );
+  }
 
   if (!product) {
     return (
@@ -55,7 +63,6 @@ function ProductPage() {
       </Link>
 
       <div className="mt-6 grid gap-12 md:grid-cols-2">
-        {/* Photos */}
         <div>
           <div className="aspect-square overflow-hidden rounded-2xl bg-white ring-1 ring-forest/5">
             {images[selected] ? (
@@ -69,7 +76,6 @@ function ProductPage() {
             )}
           </div>
 
-          {/* Thumbnails, only shown when there is more than one photo */}
           {images.length > 1 && (
             <div className="mt-4 flex gap-3 overflow-x-auto pb-2">
               {images.map((img, index) => (
@@ -87,7 +93,6 @@ function ProductPage() {
           )}
         </div>
 
-        {/* Info */}
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-ember">
             {product.category}
@@ -98,7 +103,6 @@ function ProductPage() {
             {product.description}
           </p>
 
-          {/* One dropdown for each option the product has (Color, Size, Design...) */}
           {product.options?.length > 0 && (
             <div className="mt-8 space-y-5">
               {product.options.map((option) => (
@@ -122,7 +126,6 @@ function ProductPage() {
             </div>
           )}
 
-          {/* Quantity */}
           <div className="mt-6">
             <span className="text-sm font-semibold text-ink">Quantity</span>
             <div className="mt-2 flex w-fit items-center rounded-full bg-white ring-1 ring-ink/20">
